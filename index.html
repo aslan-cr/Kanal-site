@@ -36,7 +36,7 @@
 
     .fikir-form { display: grid; gap: 12px; padding: 16px; border-radius: 14px; background: #151a2e; border: 1px solid #262e4d; margin-bottom: 20px; }
     .fikir-alan { position: relative; display: grid; gap: 6px; }
-    .fikir-alan label, .fikir-admin-form label { font-weight: 800; font-size: .9rem; color: #9aa4c0; }
+    .fikir-alan label { font-weight: 800; font-size: .9rem; color: #9aa4c0; }
     .fikir-input { width: 100%; font: inherit; font-weight: 600; color: #f4f6fb; background: #0b0d17; border: 2px solid #262e4d; border-radius: 10px; padding: 10px 12px; outline: none; transition: border-color .15s, box-shadow .15s; }
     .fikir-input::placeholder { color: #5d6788; }
     .fikir-input:focus { border-color: #3ba7ff; box-shadow: 0 0 0 4px #3ba7ff26; }
@@ -114,10 +114,6 @@
     .fikir-kilit { position: fixed; right: 24px; bottom: 78px; z-index: 39; width: 34px; height: 34px; display: grid; place-items: center; padding: 0; font-size: 15px; border-radius: 10px; border: 1px solid #262e4d; background: #11152a; cursor: pointer; opacity: .22; transition: opacity .2s, transform .2s; }
     .fikir-kilit:hover, .fikir-kilit:focus-visible { opacity: 1; transform: scale(1.08); }
     .fikir-kilit.fikir-acik { opacity: .9; border-color: #00d47a; }
-    .fikir-modal { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 16px; background: #05070fcc; backdrop-filter: blur(4px); }
-    .fikir-modal[hidden] { display: none; }
-    .fikir-modal-kutu { width: min(380px, 100%); background: #1d2238; border: 1px solid #333c63; border-radius: 16px; box-shadow: 0 24px 50px #000a; }
-    .fikir-admin-form { display: grid; gap: 12px; }
 
     @media (max-width: 900px) {
       .fikir-grid { grid-template-columns: minmax(0, 1fr); }
@@ -401,24 +397,7 @@
       </div>
 
       <!-- Gizli yönetici kilidi -->
-      <button class="fikir-kilit" type="button" data-fikir-kilit aria-label="Yönetici girişi" title="Yönetici">🔒</button>
-      <div class="fikir-modal" data-fikir-modal hidden>
-        <div class="fikir-modal-kutu" role="dialog" aria-modal="true" aria-labelledby="fikir-modal-baslik">
-          <div class="win-bar">
-            <span class="dots"><i></i><i></i><i></i></span>
-            <span class="win-title" id="fikir-modal-baslik">🔐 Yönetici Girişi</span>
-          </div>
-          <form class="fikir-card-body fikir-admin-form" data-fikir-admin-form>
-            <label for="fikir-admin-sifre">Yönetici şifresi</label>
-            <input id="fikir-admin-sifre" class="fikir-input" type="password" autocomplete="current-password" required>
-            <div class="fikir-form-alt">
-              <button class="btn btn-sm" type="submit">Giriş</button>
-              <button class="btn btn-ghost btn-sm" type="button" data-fikir-modal-kapat>Kapat</button>
-            </div>
-            <span class="fikir-mesaj" data-fikir-admin-mesaj role="status"></span>
-          </form>
-        </div>
-      </div>
+      <button class="fikir-kilit" type="button" data-fikir-kilit aria-label="Yönetici girişi (Google)" title="Yönetici: Google ile giriş">🔒</button>
     </section>
 
     <!-- BAŞARIMLAR -->
@@ -467,7 +446,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import { getDatabase, ref, push, set, get, remove, onValue, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
     // ---------------- Ayarlar ----------------
     const firebaseConfig = {
@@ -482,9 +461,9 @@
       appId: "1:881315386991:web:6e73280ffb7a313ee89f9a",
       measurementId: "G-3EF1S3BG61"
     };
-    // Yönetici hesabı: Firebase Console > Authentication > Users kısmında bu e-postayla
-    // bir kullanıcı oluştur, şifresini sen belirle. Kilit ikonunda sadece şifre sorulur.
-    const ADMIN_EMAIL = "admin@rsanimasyon.com";
+    // Yönetici: bu Google hesabıyla giriş yapan kişi otomatik olarak yöneticidir. Şifre yok.
+    // (database.rules.json içindeki e-posta da bununla aynı olmalı.)
+    const ADMIN_EMAIL = "rsaanimasyon@gmail.com";
 
     // true: listede e-posta kısmen gizlenir (ah•••@gmail.com) — spam ve gizlilik için önerilir.
     // false: Gmail adresi tamamen görünür.
@@ -594,8 +573,7 @@
       liste: $("[data-fikir-liste]"), adet: $("[data-fikir-adet]"), durum: $("[data-fikir-durum]"),
       hafta: $("[data-fikir-hafta]"), sayac: $("[data-fikir-sayac]"),
       lider: $("[data-fikir-lider]"), sonKazanan: $("[data-fikir-son-kazanan]"),
-      kilit: $("[data-fikir-kilit]"), modal: $("[data-fikir-modal]"), adminForm: $("[data-fikir-admin-form]"),
-      adminMesaj: $("[data-fikir-admin-mesaj]"), sifre: $("#fikir-admin-sifre"), ana: $(".fikir-ana .fikir-card-body"),
+      kilit: $("[data-fikir-kilit]"), ana: $(".fikir-ana .fikir-card-body"),
     };
     if (!ui.form) throw new Error("Fikir panosu bulunamadı");
 
@@ -954,29 +932,15 @@
       catch (e) { alert("Silinemedi: " + (e.code || e.message)); }
     }
 
-    function modalAc() { ui.modal.hidden = false; mesaj(ui.adminMesaj, ""); ui.sifre.value = ""; setTimeout(() => ui.sifre.focus(), 30); }
-    function modalKapat() { ui.modal.hidden = true; ui.kilit.focus(); }
-    ui.kilit.addEventListener("click", () => {
+    // Kilit: yönetici Google hesabıyla giriş yapar (şifre yok)
+    ui.kilit.addEventListener("click", async () => {
       if (!auth) return;
       if (admin) { if (confirm("Yönetici modundan çıkılsın mı?")) signOut(auth); return; }
-      modalAc();
-    });
-    $("[data-fikir-modal-kapat]").addEventListener("click", modalKapat);
-    ui.modal.addEventListener("click", (e) => { if (e.target === ui.modal) modalKapat(); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ui.modal.hidden) modalKapat(); });
-    ui.adminForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!auth) return;
-      mesaj(ui.adminMesaj, "Kontrol ediliyor…", "fikir-bilgi");
-      try {
-        await signInWithEmailAndPassword(auth, ADMIN_EMAIL, ui.sifre.value);
-        ui.modal.hidden = true;
-      } catch (err) {
-        const kod = err && err.code;
-        mesaj(ui.adminMesaj, kod === "auth/operation-not-allowed"
-          ? "Firebase'de E-posta/Şifre girişi açık değil."
-          : kod === "auth/too-many-requests" ? "Çok fazla deneme, biraz bekle." : "Şifre yanlış.");
+      if (kullanici && kullanici.email) {
+        alert("Şu an " + kullanici.email + " ile giriş yaptın. Yönetici olmak için önce çıkış yapıp " + ADMIN_EMAIL + " hesabıyla giriş yap.");
+        return;
       }
+      await googleGiris();
     });
 
     // ---------------- Başlat ----------------
@@ -987,7 +951,7 @@
         bos(ui.lider, "Liderlik tablosu okunamadı.");
       });
       onAuthStateChanged(auth, (u) => {
-        admin = !!u && u.email === ADMIN_EMAIL;
+        admin = !!u && u.emailVerified === true && String(u.email || "").toLowerCase() === ADMIN_EMAIL;
         kullanici = u && u.email ? u : null;
         hesapCiz();
         ui.kilit.classList.toggle("fikir-acik", admin);
